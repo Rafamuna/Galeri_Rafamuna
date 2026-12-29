@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b52">
+<title>Toko Online</title>
+<style>
+:root{--green:#176b52;--green2:#e8f4ef;--ink:#17231f;--muted:#68756f;--line:#e6ece8;--bg:#f6f8f6}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#145b46,#238566);color:white;padding:25px 18px 30px}
+.wrap{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.tag{font-size:12px;background:#ffffff24;padding:7px 10px;border-radius:20px}
+h1{font-size:28px;line-height:1.15;margin:26px 0 8px}.intro{margin:0;color:#e4f1eb;font-size:14px;line-height:1.5}
+main{max-width:1050px;margin:-12px auto 40px;padding:0 16px}
+.tools{background:white;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;box-shadow:0 5px 18px #153d2a0b}
+input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;background:white;color:var(--ink);min-width:0}
+input{flex:1}select{width:145px}
+.summary{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 13px;gap:12px}.summary strong{font-size:17px}.summary span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.photo{height:165px;background:#edf3ef;display:flex;align-items:center;justify-content:center;color:#9aaba2;font-size:13px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:14px;display:flex;flex-direction:column;flex:1}
+.name{font-weight:700;font-size:16px;margin-bottom:6px}.desc{font-size:13px;color:var(--muted);line-height:1.45;min-height:36px}
+.price{font-size:18px;font-weight:800;color:var(--green);margin:13px 0 8px}
+.stock{font-size:12px;color:#21805d;margin-bottom:13px}.stock.out{color:#c04b42}
+.actions{margin-top:auto}.wa{display:block;text-align:center;text-decoration:none;background:var(--green);color:white;font-weight:700;font-size:13px;padding:11px;border-radius:10px}.wa:hover{background:#10543f}
+.empty{background:white;border:1px dashed #cbd8d0;border-radius:14px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 15px 30px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:135px}.info{padding:11px}.name{font-size:14px}.price{font-size:16px}h1{font-size:25px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.tools{flex-direction:column}select{width:100%}.photo{height:115px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand" id="storeName">TOKO ANDA</div><div class="tag">Belanja mudah via WhatsApp</div></div>
+  <h1>Produk pilihan,<br>siap untuk dipesan.</h1>
+  <p class="intro" id="storeIntro">Lihat produk yang tersedia dan cek harga terbaru. Klik tombol pesan untuk menghubungi kami melalui WhatsApp.</p>
+</div></header>
+<main>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Cari nama produk..." aria-label="Cari produk">
+    <select id="filter" aria-label="Filter stok"><option value="all">Semua produk</option><option value="ready">Ready stock</option><option value="out">Stok habis</option></select>
+  </div>
+  <div class="summary"><strong>Daftar Produk</strong><span id="count"></span></div>
+  <section class="grid" id="products"></section>
+</main>
+<footer>Informasi stok dapat berubah. Silakan konfirmasi ketersediaan melalui WhatsApp.</footer>
+<script>
+// ================= PENGATURAN TOKO =================
+// Ganti dengan nomor WhatsApp toko. Gunakan kode negara 62, tanpa tanda + atau angka 0 di depan.
+// Contoh: 081234567890 ditulis menjadi 6281234567890.
+const WHATSAPP_NUMBER = "6281234567890";
+const STORE_NAME = "TOKO ANDA";
+const STORE_INTRO = "Lihat produk yang tersedia dan cek harga terbaru. Klik tombol pesan untuk menghubungi kami melalui WhatsApp.";
+
+// Ubah contoh produk di bawah sesuai produk toko Anda.
+// price berupa angka tanpa titik/koma. stock: 0 berarti habis, angka lain berarti ready.
+// image boleh dikosongkan; jika ada, isi dengan URL gambar produk.
+const PRODUCTS = [
+  {name:"Produk Contoh 1",description:"Tambahkan deskripsi singkat produk di sini.",price:50000,stock:12,image:""},
+  {name:"Produk Contoh 2",description:"Tuliskan ukuran, warna, atau keterangan produk.",price:75000,stock:5,image:""},
+  {name:"Produk Contoh 3",description:"Produk sedang tidak tersedia.",price:35000,stock:0,image:""}
+];
+// ===================================================
+
+document.title = STORE_NAME;
+document.getElementById("storeName").textContent = STORE_NAME;
+document.getElementById("storeIntro").textContent = STORE_INTRO;
+const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+function render(){
+ const q=document.getElementById("search").value.toLowerCase().trim();
+ const f=document.getElementById("filter").value;
+ const items=PRODUCTS.filter(p=>(p.name+" "+p.description).toLowerCase().includes(q))
+   .filter(p=>f==="all"||(f==="ready"&&p.stock>0)||(f==="out"&&p.stock<=0));
+ document.getElementById("count").textContent=items.length+" produk";
+ const root=document.getElementById("products");root.innerHTML="";
+ if(!items.length){root.innerHTML='<div class="empty">Produk tidak ditemukan.</div>';return;}
+ items.forEach(p=>{
+  const card=document.createElement("article");card.className="card";
+  const photo=document.createElement("div");photo.className="photo";
+  if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name;img.loading="lazy";photo.appendChild(img);}
+  else photo.textContent="Foto produk";
+  const info=document.createElement("div");info.className="info";
+  const name=document.createElement("div");name.className="name";name.textContent=p.name;
+  const desc=document.createElement("div");desc.className="desc";desc.textContent=p.description||"";
+  const price=document.createElement("div");price.className="price";price.textContent=rupiah(p.price);
+  const stock=document.createElement("div");stock.className="stock"+(p.stock<=0?" out":"");stock.textContent=p.stock>0?"● Ready stock · "+p.stock+" tersedia":"● Stok habis";
+  const actions=document.createElement("div");actions.className="actions";
+  if(p.stock>0){
+   const a=document.createElement("a");a.className="wa";a.textContent="Pesan via WhatsApp";a.target="_blank";a.rel="noopener";
+   const msg=`Halo ${STORE_NAME}, saya ingin pesan:\nProduk: ${p.name}\nHarga: ${rupiah(p.price)}\nMohon info ketersediaannya.`;
+   a.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);actions.appendChild(a);
+  }else{
+   const a=document.createElement("span");a.className="wa";a.style.background="#aab5af";a.textContent="Stok Habis";actions.appendChild(a);
+  }
+  info.append(name,desc,price,stock,actions);card.append(photo,info);root.appendChild(card);
+ });
+}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("filter").addEventListener("change",render);
+render();
+</script>
+</body>
+</html>
